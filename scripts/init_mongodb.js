@@ -4,8 +4,8 @@ db = db.getSiblingDB('AD_refugio');
 // Limpiar la base de datos si ya existía para evitar duplicados al re-ejecutar
 db.dropDatabase();
 
-// 1. COLECCIÓN 'refugio': Información general del centro
-db.refugio.insertOne({
+// 1. COLECCIÓN 'Refugio': Información general del centro
+db.getCollection('Refugio').insertOne({
   "_id": "REF01",
   "nombre": "Refugio Huellas Vitoria",
   "cif": "G01234567",
