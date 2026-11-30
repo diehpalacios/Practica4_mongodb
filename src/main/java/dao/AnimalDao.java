@@ -50,7 +50,7 @@ public class AnimalDao implements ICrudDao<Animal, String> {
 
     @Override
     public void update(Animal animal) throws Exception {
-        if (findById(animal.getIdAnimal()) != null) {
+        if (findById(animal.getIdAnimal()) == null) {
             throw new Exception("No se encontro el animal con ID: " + animal.getIdAnimal());
         }
         getCollection().replaceOne(Filters.eq("idAnimal", animal.getIdAnimal()), animal.toDocument());

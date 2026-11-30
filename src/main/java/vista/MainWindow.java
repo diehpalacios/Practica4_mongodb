@@ -390,6 +390,7 @@ public class MainWindow extends JFrame {
 
     private void guardarAnimal(boolean esAlta) {
         try {
+          //  System.out.println("guardarAnimal -> esAlta=" + esAlta + ", idAnimalSeleccionado=" + idAnimalSeleccionado + ", txtAniId=" + txtAniId.getText());
             String id = esAlta ? txtAniId.getText().trim() : idAnimalSeleccionado;
             String nombre = txtAniNombre.getText().trim();
 
@@ -436,6 +437,7 @@ public class MainWindow extends JFrame {
             }
             cargarTablaAnimales();
         } catch (Exception e) {
+           // e.printStackTrace();
             mostrarError("Error al guardar animal: " + e.getMessage());
         }
     }
