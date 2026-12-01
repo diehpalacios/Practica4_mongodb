@@ -1,11 +1,15 @@
 package util;
 
+import com.mongodb.MongoClientSettings;
+import com.mongodb.MongoCredential;
+import com.mongodb.ServerAddress;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
 
 import javax.swing.*;
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.Properties;
 
 public class MongoConnection {
@@ -32,9 +36,18 @@ public class MongoConnection {
                 String authDb = prop.getProperty("mongo.authDb", "admin");
                 String dbName = prop.getProperty("mongo.database", "AD_refugio");
 
-                String uri = String.format("mongodb://%s:%s@%s:%s/?authSource=%s",
-                        user, password, host, port, authDb);
-                mongoClient = MongoClients.create(uri);
+                if (user == null || user.isBlank() || password == null || password.isBlank()) {
+                    throw new IllegalArgumentException("mongo.user y mongo.password son obligatorios.");
+                }
+
+                MongoCredential credential = MongoCredential.createCredential(
+                        user, authDb, password.toCharArray());
+                MongoClientSettings settings = MongoClientSettings.builder()
+                        .applyToClusterSettings(builder -> builder.hosts(Collections.singletonList(
+                                new ServerAddress(host, Integer.parseInt(port)))))
+                        .credential(credential)
+                        .build();
+                mongoClient = MongoClients.create(settings);
                 database = mongoClient.getDatabase(dbName);
 
             } catch (Exception e) {

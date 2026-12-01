@@ -1,21 +1,34 @@
 // Seleccionar la base de datos del proyecto
 db = db.getSiblingDB('AD_refugio');
 
-// Limpiar la base de datos si ya existía para evitar duplicados al re-ejecutar
-db.dropDatabase();
+// Insertar datos de ejemplo solo si todavía no existe cada identificador.
+function seedIfMissing(collectionName, documents, key) {
+  const collection = db.getCollection(collectionName);
+  documents.forEach((document) => {
+    const insertFields = { ...document };
+    if (key === "_id") {
+      delete insertFields._id;
+    }
+    collection.updateOne(
+      { [key]: document[key] },
+      { $setOnInsert: insertFields },
+      { upsert: true }
+    );
+  });
+}
 
 // 1. COLECCIÓN 'Refugio': Información general del centro
-db.getCollection('Refugio').insertOne({
+seedIfMissing('Refugio', [{
   "_id": "REF01",
   "nombre": "Refugio Huellas Vitoria",
   "cif": "G01234567",
   "fechaApertura": "2020-05-15",
   "direccion": "Calle Portal de Foronda 45, Vitoria-Gasteiz",
   "contacto": "945001122 - info@huellasvitoria.es"
-});
+}], "_id");
 
 // 2. COLECCIÓN 'animales': Cubre los 4 estados (disponible, reservado, adoptado, en tratamiento)
-db.animales.insertMany([
+seedIfMissing('animales', [
   {
     "idAnimal": "A001",
     "nombre": "Toby",
@@ -97,10 +110,10 @@ db.animales.insertMany([
       }
     ]
   }
-]);
+], "idAnimal");
 
 // 3. COLECCIÓN 'adoptantes': Incluye array de preferencias de adopción
-db.adoptantes.insertMany([
+seedIfMissing('adoptantes', [
   {
     "dni": "12345678Z",
     "nombre": "Laura",
@@ -134,10 +147,10 @@ db.adoptantes.insertMany([
     "activo": true,
     "preferencias": ["Gato", "Tranquilo"]
   }
-]);
+], "dni");
 
 // 4. COLECCIÓN 'adopciones': Cubre estados 'aprobada', 'pendiente' y 'rechazada'
-db.adopciones.insertMany([
+seedIfMissing('adopciones', [
   {
     "idAdopcion": "AD001",
     "idAnimal": "A001",
@@ -180,7 +193,7 @@ db.adopciones.insertMany([
     "activo": true,
     "seguimiento": []
   }
-]);
+], "idAdopcion");
 
 // 5. ÍNDICES: Únicos y de búsqueda para optimizar consultas y listar metadatos
 db.animales.createIndex({ "idAnimal": 1 }, { unique: true, name: "idx_animal_id_unico" });

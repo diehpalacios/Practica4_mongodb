@@ -72,6 +72,9 @@ public class MainWindow extends JFrame {
 
     public MainWindow() {
         setTitle("Gestión de Refugio de Animales - MongoDB");
+        if (panelPrincipal == null) {
+            construirInterfazFallback();
+        }
         setContentPane(panelPrincipal);
         setSize(1050, 680);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -85,6 +88,205 @@ public class MainWindow extends JFrame {
         cargarTablaAdoptantes();
         cargarTablaAdopciones();
         cargarMetadatos();
+    }
+
+    private void construirInterfazFallback() {
+        panelPrincipal = new JPanel(new BorderLayout());
+        tabbedPane = new JTabbedPane();
+        panelPrincipal.add(tabbedPane, BorderLayout.CENTER);
+
+        crearPestanaRefugio();
+        crearPestanaAnimales();
+        crearPestanaAdoptantes();
+        crearPestanaAdopciones();
+        crearPestanaMetadatos();
+    }
+
+    private void crearPestanaRefugio() {
+        txtRefId = nuevoCampo();
+        txtRefId.setText("REF01");
+        txtRefId.setEditable(false);
+        txtRefNombre = nuevoCampo();
+        txtRefCif = nuevoCampo();
+        txtRefFecha = nuevoCampo();
+        txtRefDireccion = nuevoCampo();
+        txtRefContacto = nuevoCampo();
+        btnRefRecargar = new JButton("Recargar");
+        btnRefGuardar = new JButton("Guardar");
+
+        JPanel formulario = nuevoFormulario();
+        agregarCampo(formulario, 0, "ID Refugio:", txtRefId);
+        agregarCampo(formulario, 1, "Nombre / razón social:", txtRefNombre);
+        agregarCampo(formulario, 2, "CIF:", txtRefCif);
+        agregarCampo(formulario, 3, "Fecha de apertura (AAAA-MM-DD):", txtRefFecha);
+        agregarCampo(formulario, 4, "Dirección:", txtRefDireccion);
+        agregarCampo(formulario, 5, "Contacto:", txtRefContacto);
+        tabbedPane.addTab("Refugio", panelPestana(formulario, null, botonera(btnRefRecargar, btnRefGuardar)));
+    }
+
+    private void crearPestanaAnimales() {
+        txtAniId = nuevoCampo();
+        txtAniNombre = nuevoCampo();
+        txtAniEspecie = nuevoCampo();
+        txtAniRaza = nuevoCampo();
+        txtAniEdad = nuevoCampo();
+        txtAniFechaIngreso = nuevoCampo();
+        txtAniDescripcion = nuevoCampo();
+        cmbAniSexo = new JComboBox<>();
+        cmbAniEstado = new JComboBox<>();
+        chkAniInactivos = new JCheckBox("Incluir bajas");
+        btnAniLimpiar = new JButton("Limpiar");
+        btnAniAlta = new JButton("Alta");
+        btnAniModificar = new JButton("Modificar");
+        btnAniBajaLogica = new JButton("Baja lógica");
+        btnAniBajaFisica = new JButton("Baja física");
+        btnAniHistorial = new JButton("Historial médico");
+        tablaAnimales = new JTable();
+
+        JPanel formulario = nuevoFormulario();
+        agregarCampo(formulario, 0, "ID:", txtAniId);
+        agregarCampo(formulario, 1, "Nombre:", txtAniNombre);
+        agregarCampo(formulario, 2, "Especie:", txtAniEspecie);
+        agregarCampo(formulario, 3, "Raza:", txtAniRaza);
+        agregarCampo(formulario, 4, "Edad:", txtAniEdad);
+        agregarCampo(formulario, 5, "Sexo:", cmbAniSexo);
+        agregarCampo(formulario, 6, "Fecha de ingreso (AAAA-MM-DD):", txtAniFechaIngreso);
+        agregarCampo(formulario, 7, "Estado:", cmbAniEstado);
+        agregarCampo(formulario, 8, "Descripción:", txtAniDescripcion);
+        tabbedPane.addTab("Animales", panelPestana(formulario, new JScrollPane(tablaAnimales),
+                botonera(chkAniInactivos, btnAniLimpiar, btnAniAlta, btnAniModificar,
+                        btnAniBajaLogica, btnAniBajaFisica, btnAniHistorial)));
+    }
+
+    private void crearPestanaAdoptantes() {
+        txtAdoDni = nuevoCampo();
+        txtAdoNombre = nuevoCampo();
+        txtAdoApellidos = nuevoCampo();
+        txtAdoTelefono = nuevoCampo();
+        txtAdoDireccion = nuevoCampo();
+        txtAdoEmail = nuevoCampo();
+        txtAdoFechaRegistro = nuevoCampo();
+        txtAdoPreferencias = nuevoCampo();
+        chkAdoInactivos = new JCheckBox("Incluir bajas");
+        btnAdoLimpiar = new JButton("Limpiar");
+        btnAdoAlta = new JButton("Alta");
+        btnAdoModificar = new JButton("Modificar");
+        btnAdoBajaLogica = new JButton("Baja lógica");
+        btnAdoBajaFisica = new JButton("Baja física");
+        btnAdoSolicitudes = new JButton("Solicitudes y adopciones");
+        tablaAdoptantes = new JTable();
+
+        JPanel formulario = nuevoFormulario();
+        agregarCampo(formulario, 0, "DNI/NIE:", txtAdoDni);
+        agregarCampo(formulario, 1, "Nombre:", txtAdoNombre);
+        agregarCampo(formulario, 2, "Apellidos:", txtAdoApellidos);
+        agregarCampo(formulario, 3, "Teléfono:", txtAdoTelefono);
+        agregarCampo(formulario, 4, "Dirección:", txtAdoDireccion);
+        agregarCampo(formulario, 5, "Email:", txtAdoEmail);
+        agregarCampo(formulario, 6, "Fecha de registro (AAAA-MM-DD):", txtAdoFechaRegistro);
+        agregarCampo(formulario, 7, "Preferencias (separadas por comas):", txtAdoPreferencias);
+        tabbedPane.addTab("Adoptantes", panelPestana(formulario, new JScrollPane(tablaAdoptantes),
+                botonera(chkAdoInactivos, btnAdoLimpiar, btnAdoAlta, btnAdoModificar,
+                        btnAdoBajaLogica, btnAdoBajaFisica, btnAdoSolicitudes)));
+    }
+
+    private void crearPestanaAdopciones() {
+        txtAdopId = nuevoCampo();
+        txtAdopIdAnimal = nuevoCampo();
+        txtAdopDniAdoptante = nuevoCampo();
+        txtAdopFechaSol = nuevoCampo();
+        txtAdopFechaRes = nuevoCampo();
+        txtAdopObservaciones = nuevoCampo();
+        cmbAdopEstado = new JComboBox<>();
+        chkAdopInactivas = new JCheckBox("Incluir bajas");
+        btnAdopLimpiar = new JButton("Limpiar");
+        btnAdopAlta = new JButton("Alta");
+        btnAdopModificar = new JButton("Modificar");
+        btnAdopBajaLogica = new JButton("Baja lógica");
+        btnAdopBajaFisica = new JButton("Baja física");
+        btnAdopVerAsociados = new JButton("Ver animal y adoptante");
+        btnAdopSeguimiento = new JButton("Seguimiento");
+        tablaAdopciones = new JTable();
+
+        JPanel formulario = nuevoFormulario();
+        agregarCampo(formulario, 0, "ID adopción:", txtAdopId);
+        agregarCampo(formulario, 1, "ID animal:", txtAdopIdAnimal);
+        agregarCampo(formulario, 2, "DNI/NIE adoptante:", txtAdopDniAdoptante);
+        agregarCampo(formulario, 3, "Fecha de solicitud (AAAA-MM-DD):", txtAdopFechaSol);
+        agregarCampo(formulario, 4, "Fecha de resolución (AAAA-MM-DD):", txtAdopFechaRes);
+        agregarCampo(formulario, 5, "Estado:", cmbAdopEstado);
+        agregarCampo(formulario, 6, "Observaciones:", txtAdopObservaciones);
+        tabbedPane.addTab("Adopciones", panelPestana(formulario, new JScrollPane(tablaAdopciones),
+                botonera(chkAdopInactivas, btnAdopLimpiar, btnAdopAlta, btnAdopModificar,
+                        btnAdopBajaLogica, btnAdopBajaFisica, btnAdopVerAsociados, btnAdopSeguimiento)));
+    }
+
+    private void crearPestanaMetadatos() {
+        btnExpAniJson = new JButton("Animales JSON");
+        btnExpAniXml = new JButton("Animales XML");
+        btnExpAdoJson = new JButton("Adoptantes JSON");
+        btnExpAdoXml = new JButton("Adoptantes XML");
+        btnExpAdopJson = new JButton("Adopciones JSON");
+        btnExpAdopXml = new JButton("Adopciones XML");
+        txtAreaMetadatos = new JTextArea();
+        txtAreaMetadatos.setEditable(false);
+        btnRefrescarMeta = new JButton("Actualizar metadatos");
+        btnExpMetaJson = new JButton("Metadatos JSON");
+        btnExpMetaXml = new JButton("Metadatos XML");
+        JPanel acciones = botonera(btnExpAniJson, btnExpAniXml, btnExpAdoJson, btnExpAdoXml,
+                btnExpAdopJson, btnExpAdopXml, btnRefrescarMeta, btnExpMetaJson, btnExpMetaXml);
+
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panel.add(new JScrollPane(txtAreaMetadatos), BorderLayout.CENTER);
+        panel.add(acciones, BorderLayout.SOUTH);
+        tabbedPane.addTab("Metadatos y exportación", panel);
+    }
+
+    private JTextField nuevoCampo() {
+        return new JTextField(22);
+    }
+
+    private JPanel nuevoFormulario() {
+        JPanel formulario = new JPanel(new GridBagLayout());
+        formulario.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        return formulario;
+    }
+
+    private void agregarCampo(JPanel formulario, int fila, String etiqueta, Component campo) {
+        GridBagConstraints etiquetaConstraints = new GridBagConstraints();
+        etiquetaConstraints.gridx = 0;
+        etiquetaConstraints.gridy = fila;
+        etiquetaConstraints.anchor = GridBagConstraints.WEST;
+        etiquetaConstraints.insets = new Insets(3, 3, 3, 10);
+        formulario.add(new JLabel(etiqueta), etiquetaConstraints);
+
+        GridBagConstraints campoConstraints = new GridBagConstraints();
+        campoConstraints.gridx = 1;
+        campoConstraints.gridy = fila;
+        campoConstraints.weightx = 1;
+        campoConstraints.fill = GridBagConstraints.HORIZONTAL;
+        campoConstraints.insets = new Insets(3, 3, 3, 3);
+        formulario.add(campo, campoConstraints);
+    }
+
+    private JPanel botonera(Component... componentes) {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        for (Component componente : componentes) {
+            panel.add(componente);
+        }
+        return panel;
+    }
+
+    private JPanel panelPestana(JPanel formulario, Component contenido, JPanel acciones) {
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        panel.add(formulario, BorderLayout.NORTH);
+        if (contenido != null) {
+            panel.add(contenido, BorderLayout.CENTER);
+        }
+        panel.add(acciones, BorderLayout.SOUTH);
+        return panel;
     }
 
     private void inicializarComponentes() {
